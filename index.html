@@ -41,7 +41,7 @@
     </div>
     
     <div class="level-tips">
-      <p>💡 <strong>Avoid diagonal enemies!</strong> They deal 10 damage per turn when adjacent.</p>
+      <p>💡 <strong>Light red zones</strong> = enemy damage range. Avoid them! 🚫 Can't leave the grid (0-15).</p>
     </div>
   </section>
 
@@ -83,21 +83,111 @@ ATTACK goblin;</textarea>
         <pre id="errors" class="error-message"></pre>
       </div>
 
-      <!-- Syntax Guide -->
+      <!-- Tabbed Guide System -->
       <div class="syntax-guide">
-        <h3>Command Syntax</h3>
-        <div class="syntax-items">
-          <div class="syntax-item">
-            <code>MOVE &lt;dir&gt; &lt;steps&gt;</code>
-            <p>Move in direction (NORTH, SOUTH, EAST, WEST)</p>
+        <div class="guide-tabs">
+          <button class="guide-tab-btn active" data-tab="how-to-play">How to Play</button>
+          <button class="guide-tab-btn" data-tab="keywords">Keywords</button>
+          <button class="guide-tab-btn" data-tab="enemies">Enemy Types</button>
+        </div>
+
+        <!-- Tab 1: How to Play -->
+        <div class="guide-tab-content active" id="how-to-play">
+          <h3>How to Play</h3>
+          <div class="guide-section">
+            <h4>Objective</h4>
+            <p>Defeat all enemies without your health reaching zero.</p>
+            
+            <h4>Game Flow</h4>
+            <ol class="guide-list">
+              <li><strong>Observe</strong> - Study enemy positions and their damage zones (light red)</li>
+              <li><strong>Plan</strong> - Design a safe path through the grid</li>
+              <li><strong>Write</strong> - Enter commands in the script editor</li>
+              <li><strong>Execute</strong> - Click "Compile & Run" or press Cmd/Ctrl+Enter</li>
+              <li><strong>Adapt</strong> - If you took damage, reset and try again</li>
+            </ol>
+
+            <h4>Important Rules</h4>
+            <ul class="guide-list">
+              <li>✓ Light red cells = Enemy damage zones (avoid them!)</li>
+              <li>✓ Grid range: 0-15 in both X and Y coordinates</li>
+              <li>✓ Each command executes in sequence</li>
+              <li>✓ Damage is applied after EACH command</li>
+              <li>✗ Cannot move outside grid boundaries</li>
+              <li>✗ Each enemy in range deals 10 damage per turn</li>
+              <li>✗ Multiple enemies can damage in same turn (stacking)</li>
+            </ul>
+
+            <h4>Winning Strategy</h4>
+            <p><strong>Study the light red zones</strong> around each enemy. These show exactly where they can damage you. Plan your movements to avoid these zones while getting close enough to attack.</p>
           </div>
-          <div class="syntax-item">
-            <code>TURN &lt;dir&gt;</code>
-            <p>Face a direction without moving</p>
+        </div>
+
+        <!-- Tab 2: Keywords -->
+        <div class="guide-tab-content" id="keywords">
+          <h3>Command Keywords</h3>
+          <div class="keywords-list">
+            <div class="keyword-item">
+              <code>MOVE &lt;direction&gt; &lt;steps&gt;</code>
+              <p><strong>Description:</strong> Move your character in a direction</p>
+              <p><strong>Directions:</strong> NORTH, SOUTH, EAST, WEST</p>
+              <p><strong>Example:</strong></p>
+              <code class="example">MOVE NORTH 3;</code>
+              <p>Moves 3 cells toward the north (decreases Y)</p>
+            </div>
+
+            <div class="keyword-item">
+              <code>TURN &lt;direction&gt;</code>
+              <p><strong>Description:</strong> Change facing direction without moving</p>
+              <p><strong>Directions:</strong> NORTH, SOUTH, EAST, WEST</p>
+              <p><strong>Example:</strong></p>
+              <code class="example">TURN EAST;</code>
+              <p>Face east without changing position</p>
+            </div>
+
+            <div class="keyword-item">
+              <code>ATTACK &lt;enemy_name&gt;</code>
+              <p><strong>Description:</strong> Attack an adjacent enemy (must be in range!)</p>
+              <p><strong>Enemy Names:</strong> See grid labels (goblin1, orc1, troll1, etc.)</p>
+              <p><strong>Example:</strong></p>
+              <code class="example">ATTACK goblin1;</code>
+              <p>Defeats the enemy named goblin1 (must be adjacent)</p>
+            </div>
+
+            <div class="keyword-item">
+              <code>Directions</code>
+              <p><strong>NORTH:</strong> Move up (Y decreases)</p>
+              <p><strong>SOUTH:</strong> Move down (Y increases)</p>
+              <p><strong>EAST:</strong> Move right (X increases)</p>
+              <p><strong>WEST:</strong> Move left (X decreases)</p>
+            </div>
           </div>
-          <div class="syntax-item">
-            <code>ATTACK &lt;name&gt;</code>
-            <p>Attack adjacent enemy (see grid labels)</p>
+        </div>
+
+        <!-- Tab 3: Enemy Types & Ranges -->
+        <div class="guide-tab-content" id="enemies">
+          <h3>Enemy Types & Ranges</h3>
+          <div class="syntax-items">
+            <div class="syntax-item">
+              <code>🧙 Goblin</code>
+              <p>X pattern (diagonals) - 1 box range</p>
+            </div>
+            <div class="syntax-item">
+              <code>👹 Orc</code>
+              <p>All neighbors - 1 box range</p>
+            </div>
+            <div class="syntax-item">
+              <code>👿 Troll</code>
+              <p>X pattern (diagonals) - 2 box range</p>
+            </div>
+            <div class="syntax-item">
+              <code>🐉 Drake</code>
+              <p>Cardinal 1, Diagonals 2 boxes</p>
+            </div>
+            <div class="syntax-item">
+              <code>👹 Demon</code>
+              <p>All neighbors - 2 box range</p>
+            </div>
           </div>
         </div>
       </div>
@@ -154,7 +244,11 @@ ATTACK goblin;</textarea>
           </div>
           <div class="legend-item">
             <div class="legend-box enemy"></div>
-            <span>Enemy (diagonal = 10 dmg/turn)</span>
+            <span>Enemy</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box hitbox"></div>
+            <span>Damage Range</span>
           </div>
         </div>
       </div>

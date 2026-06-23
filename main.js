@@ -1,7 +1,7 @@
 import { lexer } from "./compiler/lexer.js";
 import { parser } from "./compiler/parser.js";
 import { semantic } from "./compiler/semantic.js";
-import { execute } from "./compiler/executor.js";
+import { execute, getPlayerHitboxCells } from "./compiler/executor.js";
 import { GRID_SIZE, gameState, LEVELS, initLevel } from "./game/state.js";
 
 // ===== LINE NUMBER UPDATER =====
@@ -79,22 +79,40 @@ function hideGameStatus() {
   document.getElementById("gameStatus").classList.add("hidden");
 }
 
+// ===== ENEMY ICON MAPPING =====
+const enemyIcons = {
+  "goblin": "🧙",
+  "orc": "👹",
+  "troll": "👿",
+  "drake": "🐉",
+  "demon": "👹"
+};
+
 // ===== GAME STATE RENDERER =====
 function renderGrid() {
   const grid = document.getElementById("grid");
   grid.innerHTML = "";
   
+  // Get all hitbox cells
+  const hitboxCells = getPlayerHitboxCells();
+  const hitboxSet = new Set(hitboxCells.map(cell => `${cell[0]},${cell[1]}`));
+  
   for (let y = 0; y < GRID_SIZE; y++) {
     for (let x = 0; x < GRID_SIZE; x++) {
       const cell = document.createElement("div");
       cell.className = "cell";
+      
+      // Check if this cell is in a hitbox
+      if (hitboxSet.has(`${x},${y}`)) {
+        cell.classList.add("in-hitbox");
+      }
 
       // Check if player is here
       if (gameState.player.x === x && gameState.player.y === y) {
         cell.classList.add("player");
         cell.innerHTML = `
           <div class="cell-content">
-            <div class="cell-icon">●</div>
+            <div class="cell-icon">⚔</div>
             <div class="cell-label">YOU</div>
           </div>
         `;
@@ -104,10 +122,12 @@ function renderGrid() {
         for (const enemy of gameState.enemies) {
           if (enemy.x === x && enemy.y === y) {
             cell.classList.add("enemy");
+            cell.dataset.enemyType = enemy.type;
             const displayName = enemy.id.toUpperCase();
+            const icon = enemyIcons[enemy.type] || "■";
             cell.innerHTML = `
               <div class="cell-content">
-                <div class="cell-icon">▲</div>
+                <div class="cell-icon">${icon}</div>
                 <div class="cell-label">${displayName}</div>
               </div>
             `;
@@ -210,3 +230,25 @@ document.addEventListener("keydown", (e) => {
 // ===== INITIAL SETUP =====
 setupLevelButtons();
 switchLevel(0);
+
+// ===== TAB SWITCHING =====
+function setupGuideTabs() {
+  const tabButtons = document.querySelectorAll(".guide-tab-btn");
+  const tabContents = document.querySelectorAll(".guide-tab-content");
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tabId = btn.dataset.tab;
+
+      // Remove active class from all buttons and contents
+      tabButtons.forEach(b => b.classList.remove("active"));
+      tabContents.forEach(c => c.classList.remove("active"));
+
+      // Add active class to clicked button and corresponding content
+      btn.classList.add("active");
+      document.getElementById(tabId).classList.add("active");
+    });
+  });
+}
+
+setupGuideTabs();

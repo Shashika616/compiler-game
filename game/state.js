@@ -1,46 +1,47 @@
-export const GRID_SIZE = 8;
+export const GRID_SIZE = 16;
 
 export const LEVELS = [
   {
     name: "Apprentice",
-    description: "Learn the basics",
-    player: { x: 3, y: 7, direction: "NORTH", hp: 100 },
+    description: "Learn the basics with goblins",
+    player: { x: 8, y: 14, direction: "NORTH", hp: 100 },
     enemies: [
-      { id: "goblin", x: 3, y: 1, hp: 50 },
-      { id: "orc", x: 5, y: 4, hp: 50 }
+      { id: "goblin1", type: "goblin", x: 8, y: 3, hp: 50 },
+      { id: "goblin2", type: "goblin", x: 5, y: 8, hp: 50 }
     ]
   },
   {
     name: "Warrior",
-    description: "Face more enemies",
-    player: { x: 3, y: 7, direction: "NORTH", hp: 150 },
+    description: "Face mixed enemy types",
+    player: { x: 8, y: 14, direction: "NORTH", hp: 150 },
     enemies: [
-      { id: "goblin", x: 2, y: 1, hp: 50 },
-      { id: "orc", x: 3, y: 1, hp: 50 },
-      { id: "troll", x: 5, y: 3, hp: 75 }
+      { id: "goblin1", type: "goblin", x: 4, y: 2, hp: 50 },
+      { id: "orc1", type: "orc", x: 8, y: 4, hp: 50 },
+      { id: "troll1", type: "troll", x: 12, y: 7, hp: 75 }
     ]
   },
   {
     name: "Champion",
-    description: "Master the arena",
-    player: { x: 3, y: 7, direction: "NORTH", hp: 200 },
+    description: "Master complex hitbox ranges",
+    player: { x: 8, y: 14, direction: "NORTH", hp: 200 },
     enemies: [
-      { id: "goblin", x: 1, y: 1, hp: 50 },
-      { id: "orc", x: 3, y: 0, hp: 50 },
-      { id: "troll", x: 5, y: 1, hp: 75 },
-      { id: "drake", x: 6, y: 3, hp: 100 }
+      { id: "goblin1", type: "goblin", x: 2, y: 2, hp: 50 },
+      { id: "orc1", type: "orc", x: 8, y: 3, hp: 50 },
+      { id: "troll1", type: "troll", x: 13, y: 5, hp: 75 },
+      { id: "drake1", type: "drake", x: 5, y: 10, hp: 100 }
     ]
   },
   {
     name: "Legendary",
-    description: "Ultimate challenge",
-    player: { x: 3, y: 7, direction: "NORTH", hp: 250 },
+    description: "Ultimate challenge with all enemy types",
+    player: { x: 8, y: 14, direction: "NORTH", hp: 250 },
     enemies: [
-      { id: "goblin", x: 0, y: 0, hp: 50 },
-      { id: "orc", x: 3, y: 0, hp: 50 },
-      { id: "troll", x: 6, y: 0, hp: 75 },
-      { id: "drake", x: 1, y: 3, hp: 100 },
-      { id: "demon", x: 5, y: 4, hp: 150 }
+      { id: "goblin1", type: "goblin", x: 2, y: 1, hp: 50 },
+      { id: "orc1", type: "orc", x: 7, y: 2, hp: 50 },
+      { id: "orc2", type: "orc", x: 13, y: 3, hp: 50 },
+      { id: "troll1", type: "troll", x: 4, y: 7, hp: 75 },
+      { id: "drake1", type: "drake", x: 11, y: 6, hp: 100 },
+      { id: "demon1", type: "demon", x: 8, y: 10, hp: 150 }
     ]
   }
 ];
@@ -58,14 +59,14 @@ export function initLevel(levelIndex) {
 
 export const gameState = {
   player: {
-    x: 3,
-    y: 7,
+    x: 8,
+    y: 14,
     direction: "NORTH",
     hp: 100
   },
   enemies: [
-    { id: "goblin", x: 3, y: 1, hp: 50 },
-    { id: "orc", x: 5, y: 4, hp: 50 }
+    { id: "goblin1", type: "goblin", x: 8, y: 3, hp: 50 },
+    { id: "goblin2", type: "goblin", x: 5, y: 8, hp: 50 }
   ],
   currentLevel: 0,
   maxHealth: 100
