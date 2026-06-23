@@ -2,25 +2,165 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Compiler-Based Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compiler Game Engine</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h2>Game Script</h2>
-<textarea id="code" rows="8">
-MOVE NORTH 2;
-ATTACK enemy1;
-</textarea>
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <h1>Compiler Arena</h1>
+      </div>
+      <p class="subtitle">Strategic combat through code</p>
+    </div>
+  </header>
 
-<br>
-<button id="runBtn">Compile & Run</button>
+  <!-- Level Selector -->
+  <section class="level-selector">
+    <div class="level-info">
+      <div class="level-header">
+        <span class="level-badge" id="levelBadge">Level 1</span>
+        <h2 id="levelName">Apprentice</h2>
+        <p id="levelDesc">Learn the basics</p>
+      </div>
+      
+      <div class="level-buttons">
+        <button class="level-btn active" data-level="0">Apprentice</button>
+        <button class="level-btn" data-level="1">Warrior</button>
+        <button class="level-btn" data-level="2">Champion</button>
+        <button class="level-btn" data-level="3">Legendary</button>
+      </div>
+    </div>
+    
+    <div class="level-tips">
+      <p>💡 <strong>Avoid diagonal enemies!</strong> They deal 10 damage per turn when adjacent.</p>
+    </div>
+  </section>
 
-<h3>Errors</h3>
-<pre id="errors"></pre>
+  <div class="main-layout">
+    <!-- Editor Panel -->
+    <section class="editor-panel">
+      <div class="panel-header">
+        <h2>Script Editor</h2>
+        <p class="panel-hint">Write commands to defeat enemies</p>
+      </div>
 
-<h3>Game Grid</h3>
-<div id="grid"></div>
+      <div class="editor-wrapper">
+        <div class="line-numbers" id="lineNumbers"></div>
+        <textarea 
+          id="code" 
+          class="code-editor"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+        >MOVE NORTH 2;
+ATTACK goblin;</textarea>
+      </div>
+
+      <div class="editor-actions">
+        <button id="runBtn" class="btn btn-primary">
+          <span class="btn-icon">▶</span>
+          Compile & Run
+        </button>
+        <button id="resetBtn" class="btn btn-secondary">Reset</button>
+      </div>
+
+      <!-- Error Display -->
+      <div id="errorPanel" class="error-panel hidden">
+        <div class="error-header">
+          <span class="error-icon">⚠</span>
+          <span id="errorTitle">Compilation Error</span>
+        </div>
+        <pre id="errors" class="error-message"></pre>
+      </div>
+
+      <!-- Syntax Guide -->
+      <div class="syntax-guide">
+        <h3>Command Syntax</h3>
+        <div class="syntax-items">
+          <div class="syntax-item">
+            <code>MOVE &lt;dir&gt; &lt;steps&gt;</code>
+            <p>Move in direction (NORTH, SOUTH, EAST, WEST)</p>
+          </div>
+          <div class="syntax-item">
+            <code>TURN &lt;dir&gt;</code>
+            <p>Face a direction without moving</p>
+          </div>
+          <div class="syntax-item">
+            <code>ATTACK &lt;name&gt;</code>
+            <p>Attack adjacent enemy (see grid labels)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Panel -->
+    <section class="game-panel">
+      <div class="panel-header">
+        <h2>Battle Arena</h2>
+        <p class="panel-hint">8×8 tactical grid</p>
+      </div>
+
+      <div class="game-content">
+        <!-- Game Stats -->
+        <div class="stats-bar">
+          <div class="stat">
+            <span class="stat-label">Player HP</span>
+            <div class="stat-value hp-stat">
+              <div class="hp-bar">
+                <div class="hp-fill" id="hpFill"></div>
+              </div>
+              <span id="playerHp" class="hp-number">100</span>
+            </div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Enemies</span>
+            <span id="enemyCount" class="stat-value">2</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Position</span>
+            <span id="playerPos" class="stat-value">3, 7</span>
+          </div>
+        </div>
+
+        <!-- Game Status -->
+        <div id="gameStatus" class="game-status hidden">
+          <div class="status-content">
+            <h3 id="statusTitle">Victory!</h3>
+            <p id="statusMessage">All enemies defeated!</p>
+            <button id="nextLevelBtn" class="btn btn-primary">Next Level</button>
+          </div>
+        </div>
+
+        <!-- Game Grid -->
+        <div class="grid-wrapper">
+          <div id="grid" class="grid"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-box player"></div>
+            <span>You</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box enemy"></div>
+            <span>Enemy (diagonal = 10 dmg/turn)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
 
 <script type="module" src="main.js"></script>
 </body>
