@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Compiler-Based Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Game Script</h2>
+<textarea id="code" rows="8">
+MOVE NORTH 2;
+ATTACK enemy1;
+</textarea>
+
+<br>
+<button id="runBtn">Compile & Run</button>
+
+<h3>Errors</h3>
+<pre id="errors"></pre>
+
+<h3>Game Grid</h3>
+<div id="grid"></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
