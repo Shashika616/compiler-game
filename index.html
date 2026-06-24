@@ -2,257 +2,237 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compiler Game Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Compiler Arena - Tactical Combat</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="container">
-  <!-- Header -->
-  <header class="header">
-    <div class="header-content">
+<div id="app">
+  <!-- HEADER -->
+  <header class="game-header">
+    <div class="header-left">
       <div class="logo">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="16 18 22 12 16 6"></polyline>
           <polyline points="8 6 2 12 8 18"></polyline>
         </svg>
-        <h1>Compiler Arena</h1>
+        <span>⚔️ Compiler Arena</span>
       </div>
-      <p class="subtitle">Strategic combat through code</p>
+      <span class="level-badge" id="levelBadge">Level 1</span>
+    </div>
+    <div class="header-right">
+      <span class="round-display" id="roundDisplay">Round 0</span>
     </div>
   </header>
 
-  <!-- Level Selector -->
+  <!-- LEVEL SELECTOR -->
   <section class="level-selector">
-    <div class="level-info">
-      <div class="level-header">
-        <span class="level-badge" id="levelBadge">Level 1</span>
-        <h2 id="levelName">Apprentice</h2>
-        <p id="levelDesc">Learn the basics</p>
-      </div>
-      
-      <div class="level-buttons">
-        <button class="level-btn active" data-level="0">Apprentice</button>
-        <button class="level-btn" data-level="1">Warrior</button>
-        <button class="level-btn" data-level="2">Champion</button>
-        <button class="level-btn" data-level="3">Legendary</button>
-      </div>
+    <div class="level-buttons">
+      <button class="level-btn active" data-level="0">🌱 Apprentice</button>
+      <button class="level-btn" data-level="1">⚔️ Warrior</button>
+      <button class="level-btn" data-level="2">🏆 Champion</button>
+      <button class="level-btn" data-level="3">👑 Legendary</button>
     </div>
-    
-    <div class="level-tips">
-      <p>💡 <strong>Light red zones</strong> = enemy damage range. Avoid them! 🚫 Can't leave the grid (0-15).</p>
+    <div class="level-info">
+      <span class="level-name" id="levelName">Apprentice</span>
+      <span class="level-desc" id="levelDesc">Learn the basics</span>
     </div>
   </section>
 
-  <div class="main-layout">
-    <!-- Editor Panel -->
-    <section class="editor-panel">
-      <div class="panel-header">
-        <h2>Script Editor</h2>
-        <p class="panel-hint">Write commands to defeat enemies</p>
-      </div>
-
-      <div class="editor-wrapper">
-        <div class="line-numbers" id="lineNumbers"></div>
-        <textarea 
-          id="code" 
-          class="code-editor"
-          spellcheck="false"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-        >MOVE NORTH 2;
-ATTACK goblin;</textarea>
-      </div>
-
-      <div class="editor-actions">
-        <button id="runBtn" class="btn btn-primary">
-          <span class="btn-icon">▶</span>
-          Compile & Run
-        </button>
-        <button id="resetBtn" class="btn btn-secondary">Reset</button>
-      </div>
-
-      <!-- Error Display -->
-      <div id="errorPanel" class="error-panel hidden">
-        <div class="error-header">
-          <span class="error-icon">⚠</span>
-          <span id="errorTitle">Compilation Error</span>
-        </div>
-        <pre id="errors" class="error-message"></pre>
-      </div>
-
-      <!-- Tabbed Guide System -->
-      <div class="syntax-guide">
-        <div class="guide-tabs">
-          <button class="guide-tab-btn active" data-tab="how-to-play">How to Play</button>
-          <button class="guide-tab-btn" data-tab="keywords">Keywords</button>
-          <button class="guide-tab-btn" data-tab="enemies">Enemy Types</button>
-        </div>
-
-        <!-- Tab 1: How to Play -->
-        <div class="guide-tab-content active" id="how-to-play">
-          <h3>How to Play</h3>
-          <div class="guide-section">
-            <h4>Objective</h4>
-            <p>Defeat all enemies without your health reaching zero.</p>
-            
-            <h4>Game Flow</h4>
-            <ol class="guide-list">
-              <li><strong>Observe</strong> - Study enemy positions and their damage zones (light red)</li>
-              <li><strong>Plan</strong> - Design a safe path through the grid</li>
-              <li><strong>Write</strong> - Enter commands in the script editor</li>
-              <li><strong>Execute</strong> - Click "Compile & Run" or press Cmd/Ctrl+Enter</li>
-              <li><strong>Adapt</strong> - If you took damage, reset and try again</li>
-            </ol>
-
-            <h4>Important Rules</h4>
-            <ul class="guide-list">
-              <li>✓ Light red cells = Enemy damage zones (avoid them!)</li>
-              <li>✓ Grid range: 0-15 in both X and Y coordinates</li>
-              <li>✓ Each command executes in sequence</li>
-              <li>✓ Damage is applied after EACH command</li>
-              <li>✗ Cannot move outside grid boundaries</li>
-              <li>✗ Each enemy in range deals 10 damage per turn</li>
-              <li>✗ Multiple enemies can damage in same turn (stacking)</li>
-            </ul>
-
-            <h4>Winning Strategy</h4>
-            <p><strong>Study the light red zones</strong> around each enemy. These show exactly where they can damage you. Plan your movements to avoid these zones while getting close enough to attack.</p>
+  <!-- GAME AREA -->
+  <section class="game-area">
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-label">❤️ HP</span>
+        <div class="hp-container">
+          <div class="hp-bar">
+            <div class="hp-fill" id="hpFill"></div>
           </div>
-        </div>
-
-        <!-- Tab 2: Keywords -->
-        <div class="guide-tab-content" id="keywords">
-          <h3>Command Keywords</h3>
-          <div class="keywords-list">
-            <div class="keyword-item">
-              <code>MOVE &lt;direction&gt; &lt;steps&gt;</code>
-              <p><strong>Description:</strong> Move your character in a direction</p>
-              <p><strong>Directions:</strong> NORTH, SOUTH, EAST, WEST</p>
-              <p><strong>Example:</strong></p>
-              <code class="example">MOVE NORTH 3;</code>
-              <p>Moves 3 cells toward the north (decreases Y)</p>
-            </div>
-
-            <div class="keyword-item">
-              <code>TURN &lt;direction&gt;</code>
-              <p><strong>Description:</strong> Change facing direction without moving</p>
-              <p><strong>Directions:</strong> NORTH, SOUTH, EAST, WEST</p>
-              <p><strong>Example:</strong></p>
-              <code class="example">TURN EAST;</code>
-              <p>Face east without changing position</p>
-            </div>
-
-            <div class="keyword-item">
-              <code>ATTACK &lt;enemy_name&gt;</code>
-              <p><strong>Description:</strong> Attack an adjacent enemy (must be in range!)</p>
-              <p><strong>Enemy Names:</strong> See grid labels (goblin1, orc1, troll1, etc.)</p>
-              <p><strong>Example:</strong></p>
-              <code class="example">ATTACK goblin1;</code>
-              <p>Defeats the enemy named goblin1 (must be adjacent)</p>
-            </div>
-
-            <div class="keyword-item">
-              <code>Directions</code>
-              <p><strong>NORTH:</strong> Move up (Y decreases)</p>
-              <p><strong>SOUTH:</strong> Move down (Y increases)</p>
-              <p><strong>EAST:</strong> Move right (X increases)</p>
-              <p><strong>WEST:</strong> Move left (X decreases)</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Enemy Types & Ranges -->
-        <div class="guide-tab-content" id="enemies">
-          <h3>Enemy Types & Ranges</h3>
-          <div class="syntax-items">
-            <div class="syntax-item">
-              <code>🧙 Goblin</code>
-              <p>X pattern (diagonals) - 1 box range</p>
-            </div>
-            <div class="syntax-item">
-              <code>👹 Orc</code>
-              <p>All neighbors - 1 box range</p>
-            </div>
-            <div class="syntax-item">
-              <code>👿 Troll</code>
-              <p>X pattern (diagonals) - 2 box range</p>
-            </div>
-            <div class="syntax-item">
-              <code>🐉 Drake</code>
-              <p>Cardinal 1, Diagonals 2 boxes</p>
-            </div>
-            <div class="syntax-item">
-              <code>👹 Demon</code>
-              <p>All neighbors - 2 box range</p>
-            </div>
-          </div>
+          <span id="playerHp" class="hp-number">100</span>
         </div>
       </div>
-    </section>
-
-    <!-- Game Panel -->
-    <section class="game-panel">
-      <div class="panel-header">
-        <h2>Battle Arena</h2>
-        <p class="panel-hint">8×8 tactical grid</p>
+      <div class="stat">
+        <span class="stat-label">👾 Enemies</span>
+        <span id="enemyCount" class="stat-value">0</span>
       </div>
+      <div class="stat">
+        <span class="stat-label">📍 Position</span>
+        <span id="playerPos" class="stat-value">0,0</span>
+      </div>
+    </div>
 
-      <div class="game-content">
-        <!-- Game Stats -->
-        <div class="stats-bar">
-          <div class="stat">
-            <span class="stat-label">Player HP</span>
-            <div class="stat-value hp-stat">
-              <div class="hp-bar">
-                <div class="hp-fill" id="hpFill"></div>
-              </div>
-              <span id="playerHp" class="hp-number">100</span>
-            </div>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Enemies</span>
-            <span id="enemyCount" class="stat-value">2</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Position</span>
-            <span id="playerPos" class="stat-value">3, 7</span>
-          </div>
+    <!-- Game Grid -->
+    <div class="grid-wrapper">
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-box player"></div>
+        <span>You</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box enemy"></div>
+        <span>Enemy</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-box hitbox"></div>
+        <span>Danger Zone</span>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <button id="resetBtn" class="btn btn-secondary">
+        <span>⟳</span> Reset
+      </button>
+      <button id="attackBtn" class="btn btn-primary">
+        <span>⚔</span> Attack!
+      </button>
+    </div>
+
+    <!-- Level Tips -->
+    <div class="level-tips">
+      <p>💡 <strong>Red zones</strong> = enemy attack range. Stay clear! 🚫 Grid bounds: 0-15.</p>
+    </div>
+  </section>
+
+  <!-- GUIDE TABS -->
+  <section class="guide-section">
+    <div class="guide-tabs">
+      <button class="guide-tab-btn active" data-tab="how-to-play">📜 How to Play</button>
+      <button class="guide-tab-btn" data-tab="keywords">📖 Commands</button>
+      <button class="guide-tab-btn" data-tab="enemies">👾 Bestiary</button>
+    </div>
+
+    <div class="guide-tab-content active" id="how-to-play">
+      <div class="guide-section">
+        <h4>Quick Guide</h4>
+        <ul class="guide-list">
+          <li>Write commands in the script editor (click Attack button to open)</li>
+          <li>Click "Compile & Run" or press <kbd>Ctrl+Enter</kbd></li>
+          <li>Avoid red danger zones!</li>
+          <li>Attack enemies when adjacent</li>
+          <li>Stay within grid (0-15)</li>
+          <li>Each command executes in sequence</li>
+          <li>Damage is applied after EACH command</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-tab-content" id="keywords">
+      <div class="keyword-item">
+        <code>MOVE NORTH 2;</code>
+        <p>Move 2 cells North (Y decreases)</p>
+      </div>
+      <div class="keyword-item">
+        <code>MOVE SOUTH 3;</code>
+        <p>Move 3 cells South (Y increases)</p>
+      </div>
+      <div class="keyword-item">
+        <code>MOVE EAST 1;</code>
+        <p>Move 1 cell East (X increases)</p>
+      </div>
+      <div class="keyword-item">
+        <code>MOVE WEST 4;</code>
+        <p>Move 4 cells West (X decreases)</p>
+      </div>
+      <div class="keyword-item">
+        <code>TURN NORTH;</code>
+        <p>Face North without moving</p>
+      </div>
+      <div class="keyword-item">
+        <code>ATTACK goblin1;</code>
+        <p>Attack adjacent enemy by name</p>
+      </div>
+    </div>
+
+    <div class="guide-tab-content" id="enemies">
+      <div class="syntax-item">
+        <code>🧙 Goblin</code>
+        <p>X pattern (diagonals) - 1 box range</p>
+      </div>
+      <div class="syntax-item">
+        <code>👹 Orc</code>
+        <p>All neighbors - 1 box range</p>
+      </div>
+      <div class="syntax-item">
+        <code>👿 Troll</code>
+        <p>X pattern (diagonals) - 2 box range</p>
+      </div>
+      <div class="syntax-item">
+        <code>🐉 Drake</code>
+        <p>Cardinal 1, Diagonals 2 boxes</p>
+      </div>
+      <div class="syntax-item">
+        <code>👹 Demon</code>
+        <p>All neighbors - 2 box range</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCRIPT EDITOR MODAL -->
+  <div id="editorModal" class="modal hidden">
+    <div class="modal-content editor-modal">
+      <div class="modal-header">
+        <h3>📜 Script Editor</h3>
+        <button id="closeEditorBtn" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="editor-wrapper">
+          <div class="line-numbers" id="lineNumbers"></div>
+          <textarea 
+            id="code" 
+            class="code-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="MOVE NORTH 2;&#10;ATTACK goblin1;"
+          >MOVE NORTH 2;
+ATTACK goblin1;</textarea>
         </div>
 
-        <!-- Game Status -->
-        <div id="gameStatus" class="game-status hidden">
-          <div class="status-content">
-            <h3 id="statusTitle">Victory!</h3>
-            <p id="statusMessage">All enemies defeated!</p>
-            <button id="nextLevelBtn" class="btn btn-primary">Next Level</button>
+        <div id="errorPanel" class="error-panel hidden">
+          <div class="error-header">
+            <span class="error-icon">⚠</span>
+            <span id="errorTitle">Error</span>
           </div>
+          <pre id="errors" class="error-message"></pre>
         </div>
 
-        <!-- Game Grid -->
-        <div class="grid-wrapper">
-          <div id="grid" class="grid"></div>
-        </div>
-
-        <!-- Legend -->
-        <div class="legend">
-          <div class="legend-item">
-            <div class="legend-box player"></div>
-            <span>You</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-box enemy"></div>
-            <span>Enemy</span>
-          </div>
-          <div class="legend-item">
-            <div class="legend-box hitbox"></div>
-            <span>Damage Range</span>
-          </div>
+        <div class="editor-actions">
+          <button id="runBtn" class="btn btn-primary run-btn">
+            <span class="btn-icon">▶</span>
+            Compile & Run
+          </button>
+          <button id="clearBtn" class="btn btn-secondary">Clear</button>
+          <button id="closeEditorActionBtn" class="btn btn-secondary">Close</button>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+
+  <!-- ROUND OVERLAY -->
+  <div id="roundOverlay" class="round-overlay hidden">
+    <div class="round-content">
+      <h2 id="roundTitle">Round 1</h2>
+      <div class="round-subtitle" id="roundSubtitle">Executing...</div>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="resultOverlay" class="result-overlay hidden">
+    <div class="result-content">
+      <h2 id="resultTitle">🎉 Victory!</h2>
+      <p id="resultMessage">All enemies defeated!</p>
+      <div class="result-actions">
+        <button id="resultBtn" class="btn btn-primary">Next Level</button>
+      </div>
+    </div>
   </div>
 </div>
 

@@ -4,137 +4,135 @@ import { semantic } from "./compiler/semantic.js";
 import { execute, getPlayerHitboxCells } from "./compiler/executor.js";
 import { GRID_SIZE, gameState, LEVELS, initLevel } from "./game/state.js";
 
-// ===== LINE NUMBER UPDATER =====
+// ===== DOM REFS =====
 const codeEditor = document.getElementById("code");
 const lineNumbers = document.getElementById("lineNumbers");
+const grid = document.getElementById("grid");
+const runBtn = document.getElementById("runBtn");
+const resetBtn = document.getElementById("resetBtn");
+const attackBtn = document.getElementById("attackBtn");
+const clearBtn = document.getElementById("clearBtn");
+const errorPanel = document.getElementById("errorPanel");
+const errorsEl = document.getElementById("errors");
+const levelBadge = document.getElementById("levelBadge");
+const levelName = document.getElementById("levelName");
+const levelDesc = document.getElementById("levelDesc");
+const playerHp = document.getElementById("playerHp");
+const hpFill = document.getElementById("hpFill");
+const enemyCount = document.getElementById("enemyCount");
+const playerPos = document.getElementById("playerPos");
+const roundDisplay = document.getElementById("roundDisplay");
+const editorModal = document.getElementById("editorModal");
+const closeEditorBtn = document.getElementById("closeEditorBtn");
+const closeEditorActionBtn = document.getElementById("closeEditorActionBtn");
+const roundOverlay = document.getElementById("roundOverlay");
+const roundTitle = document.getElementById("roundTitle");
+const roundSubtitle = document.getElementById("roundSubtitle");
+const resultOverlay = document.getElementById("resultOverlay");
+const resultTitle = document.getElementById("resultTitle");
+const resultMessage = document.getElementById("resultMessage");
+const resultBtn = document.getElementById("resultBtn");
 
+// ===== STATE =====
+let isExecuting = false;
+let roundNumber = 0;
+
+// ===== ANIMATION SPEED CONFIG =====
+const ANIMATION = {
+  ROUND_POPUP_DELAY: 600,
+  ROUND_POPUP_DURATION: 2000,
+  MOVE_STEP_DELAY: 500,
+  MOVE_ANIMATION_DURATION: 300,
+  HIT_ANIMATION_DURATION: 500,
+  DAMAGE_CHECK_DELAY: 300,
+  POST_EXECUTION_DELAY: 400,
+};
+
+// ===== CHARACTER DEFINITIONS =====
+const CHARACTERS = {
+  player: {
+    level1: { avatar: '🛡️', name: 'Novice' },
+    level2: { avatar: '⚔️', name: 'Warrior' },
+    level3: { avatar: '🗡️', name: 'Champion' },
+    level4: { avatar: '👑', name: 'Legend' },
+  },
+  enemies: {
+    goblin: { avatar: '🧙', name: 'Goblin' },
+    orc: { avatar: '👹', name: 'Orc' },
+    troll: { avatar: '👿', name: 'Troll' },
+    drake: { avatar: '🐉', name: 'Drake' },
+    demon: { avatar: '👹', name: 'Demon' },
+  }
+};
+
+// ===== LINE NUMBERS =====
 function updateLineNumbers() {
   const lines = codeEditor.value.split("\n").length;
-  let lineNumbersText = "";
+  let text = "";
   for (let i = 1; i <= lines; i++) {
-    lineNumbersText += i + "\n";
+    text += i + "\n";
   }
-  lineNumbers.textContent = lineNumbersText;
+  lineNumbers.textContent = text;
 }
 
 codeEditor.addEventListener("input", updateLineNumbers);
 updateLineNumbers();
 
-// ===== LEVEL MANAGEMENT =====
-function setupLevelButtons() {
-  document.querySelectorAll(".level-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const levelIndex = parseInt(btn.dataset.level);
-      switchLevel(levelIndex);
-    });
-  });
-}
-
-function switchLevel(levelIndex) {
-  initLevel(levelIndex);
-  
-  // Update UI
-  document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
-  document.querySelector(`[data-level="${levelIndex}"]`).classList.add("active");
-  
-  const level = LEVELS[levelIndex];
-  document.getElementById("levelBadge").textContent = `Level ${levelIndex + 1}`;
-  document.getElementById("levelName").textContent = level.name;
-  document.getElementById("levelDesc").textContent = level.description;
-  
-  hideGameStatus();
-  codeEditor.focus();
-  renderGrid();
-  updateStats();
-  hideError();
-}
-
-// ===== ERROR HANDLING =====
-function showError(message) {
-  const errorPanel = document.getElementById("errorPanel");
-  const errorBox = document.getElementById("errors");
-  errorPanel.classList.remove("hidden");
-  errorBox.textContent = message;
-}
-
-function hideError() {
-  const errorPanel = document.getElementById("errorPanel");
-  errorPanel.classList.add("hidden");
-}
-
-// ===== GAME STATUS =====
-function showGameStatus(isVictory, message) {
-  const statusPanel = document.getElementById("gameStatus");
-  const statusTitle = document.getElementById("statusTitle");
-  const statusMessage = document.getElementById("statusMessage");
-  
-  statusTitle.textContent = isVictory ? "🎉 Victory!" : "☠ Game Over";
-  statusTitle.style.color = isVictory ? "var(--accent-secondary)" : "var(--accent-danger)";
-  statusMessage.textContent = message;
-  
-  statusPanel.classList.remove("hidden");
-}
-
-function hideGameStatus() {
-  document.getElementById("gameStatus").classList.add("hidden");
-}
-
-// ===== ENEMY ICON MAPPING =====
-const enemyIcons = {
-  "goblin": "🧙",
-  "orc": "👹",
-  "troll": "👿",
-  "drake": "🐉",
-  "demon": "👹"
-};
-
-// ===== GAME STATE RENDERER =====
+// ===== RENDER =====
 function renderGrid() {
-  const grid = document.getElementById("grid");
   grid.innerHTML = "";
-  
-  // Get all hitbox cells
   const hitboxCells = getPlayerHitboxCells();
   const hitboxSet = new Set(hitboxCells.map(cell => `${cell[0]},${cell[1]}`));
+  
+  const levelIndex = gameState.currentLevel;
+  const playerChar = levelIndex === 0 ? CHARACTERS.player.level1 :
+                     levelIndex === 1 ? CHARACTERS.player.level2 :
+                     levelIndex === 2 ? CHARACTERS.player.level3 :
+                     CHARACTERS.player.level4;
   
   for (let y = 0; y < GRID_SIZE; y++) {
     for (let x = 0; x < GRID_SIZE; x++) {
       const cell = document.createElement("div");
       cell.className = "cell";
+      cell.dataset.x = x;
+      cell.dataset.y = y;
       
-      // Check if this cell is in a hitbox
       if (hitboxSet.has(`${x},${y}`)) {
         cell.classList.add("in-hitbox");
       }
 
-      // Check if player is here
-      if (gameState.player.x === x && gameState.player.y === y) {
+      let isPlayer = gameState.player.x === x && gameState.player.y === y;
+      let enemy = null;
+      
+      for (const e of gameState.enemies) {
+        if (e.x === x && e.y === y) {
+          enemy = e;
+          break;
+        }
+      }
+
+      if (isPlayer) {
         cell.classList.add("player");
         cell.innerHTML = `
-          <div class="cell-content">
-            <div class="cell-icon">⚔</div>
-            <div class="cell-label">YOU</div>
+          <div class="character">
+            <div class="character-avatar">${playerChar.avatar}</div>
+            <div class="character-name">${playerChar.name}</div>
           </div>
         `;
-      } else {
-        // Check if enemy is here
-        let enemyFound = false;
-        for (const enemy of gameState.enemies) {
-          if (enemy.x === x && enemy.y === y) {
-            cell.classList.add("enemy");
-            cell.dataset.enemyType = enemy.type;
-            const displayName = enemy.id.toUpperCase();
-            const icon = enemyIcons[enemy.type] || "■";
-            cell.innerHTML = `
-              <div class="cell-content">
-                <div class="cell-icon">${icon}</div>
-                <div class="cell-label">${displayName}</div>
-              </div>
-            `;
-            enemyFound = true;
-            break;
-          }
-        }
+      } else if (enemy) {
+        cell.classList.add("enemy");
+        cell.dataset.enemyType = enemy.type;
+        cell.dataset.enemyId = enemy.id;
+        
+        const enemyChar = CHARACTERS.enemies[enemy.type] || CHARACTERS.enemies.goblin;
+        const displayName = enemy.id.toUpperCase();
+        
+        cell.innerHTML = `
+          <div class="character">
+            <div class="character-avatar">${enemyChar.avatar}</div>
+            <div class="character-name">${displayName}</div>
+          </div>
+        `;
       }
 
       grid.appendChild(cell);
@@ -146,92 +144,439 @@ function renderGrid() {
 
 function updateStats() {
   const maxHp = gameState.maxHealth;
-  const currentHp = gameState.player.hp;
-  const hpPercent = Math.max(0, (currentHp / maxHp) * 100);
+  const currentHp = Math.max(0, gameState.player.hp);
+  const hpPercent = (currentHp / maxHp) * 100;
   
-  document.getElementById("playerHp").textContent = Math.max(0, currentHp);
-  document.getElementById("enemyCount").textContent = gameState.enemies.length;
-  document.getElementById("playerPos").textContent = `${gameState.player.x}, ${gameState.player.y}`;
+  playerHp.textContent = currentHp;
+  enemyCount.textContent = gameState.enemies.length;
+  playerPos.textContent = `${gameState.player.x}, ${gameState.player.y}`;
   
-  // Update HP bar
-  const hpFill = document.querySelector(".hp-fill");
   hpFill.style.width = hpPercent + "%";
+  hpFill.classList.toggle("critical", currentHp <= maxHp * 0.25);
+}
+
+// ===== ROUND OVERLAY =====
+function showRoundOverlay(roundNum, callback) {
+  roundTitle.textContent = `Round ${roundNum}`;
+  roundSubtitle.textContent = "Prepare for battle...";
+  roundOverlay.classList.remove("hidden");
   
-  if (currentHp <= maxHp * 0.25) {
-    hpFill.classList.add("critical");
-  } else {
-    hpFill.classList.remove("critical");
+  setTimeout(() => {
+    roundSubtitle.textContent = "⚔️ Executing commands...";
+  }, ANIMATION.ROUND_POPUP_DELAY);
+  
+  setTimeout(() => {
+    roundOverlay.classList.add("hidden");
+    setTimeout(() => {
+      if (callback) callback();
+    }, 300);
+  }, ANIMATION.ROUND_POPUP_DURATION);
+}
+
+// ===== RESULT OVERLAY =====
+function showResult(isVictory, message, btnText, btnAction) {
+  resultTitle.textContent = isVictory ? "🎉 Victory!" : "☠ Defeat";
+  resultTitle.style.color = isVictory ? "var(--green-dark)" : "var(--red-medium)";
+  resultMessage.textContent = message;
+  resultBtn.textContent = btnText;
+  resultBtn.onclick = btnAction;
+  resultOverlay.classList.remove("hidden");
+}
+
+function hideResult() {
+  resultOverlay.classList.add("hidden");
+}
+
+// ===== ANIMATIONS =====
+function animatePlayerMovement(fromX, fromY, toX, toY, callback) {
+  const cells = grid.querySelectorAll('.cell');
+  let fromCell = null;
+  let toCell = null;
+  
+  cells.forEach(cell => {
+    const x = parseInt(cell.dataset.x);
+    const y = parseInt(cell.dataset.y);
+    if (x === fromX && y === fromY) fromCell = cell;
+    if (x === toX && y === toY) toCell = cell;
+  });
+  
+  const levelIndex = gameState.currentLevel;
+  const playerChar = levelIndex === 0 ? CHARACTERS.player.level1 :
+                     levelIndex === 1 ? CHARACTERS.player.level2 :
+                     levelIndex === 2 ? CHARACTERS.player.level3 :
+                     CHARACTERS.player.level4;
+  
+  if (fromCell && toCell) {
+    fromCell.classList.remove('player');
+    fromCell.innerHTML = '';
+    
+    toCell.classList.add('player');
+    toCell.innerHTML = `
+      <div class="character">
+        <div class="character-avatar">${playerChar.avatar}</div>
+        <div class="character-name">${playerChar.name}</div>
+      </div>
+    `;
+    
+    toCell.style.transform = 'scale(1.3)';
+    toCell.style.transition = 'transform 0.2s ease';
+    setTimeout(() => {
+      toCell.style.transform = 'scale(1)';
+    }, 200);
+  }
+  
+  gameState.player.x = toX;
+  gameState.player.y = toY;
+  updateStats();
+  
+  setTimeout(() => {
+    if (callback) callback();
+  }, ANIMATION.MOVE_ANIMATION_DURATION);
+}
+
+function animateHit(isPlayerHit, enemyId, callback) {
+  const cells = grid.querySelectorAll('.cell');
+  
+  if (isPlayerHit) {
+    const playerCell = Array.from(cells).find(c => c.classList.contains('player'));
+    if (playerCell) {
+      playerCell.classList.add('shake');
+      playerCell.classList.add('hit');
+      setTimeout(() => {
+        playerCell.classList.remove('shake');
+        playerCell.classList.remove('hit');
+      }, ANIMATION.HIT_ANIMATION_DURATION);
+    }
+  } else if (enemyId) {
+    const enemyCell = Array.from(cells).find(c => c.dataset.enemyId === enemyId);
+    if (enemyCell) {
+      enemyCell.classList.add('damaged');
+      setTimeout(() => {
+        enemyCell.classList.remove('damaged');
+        const enemy = gameState.enemies.find(e => e.id === enemyId);
+        if (enemy && enemy.hp <= 0) {
+          renderGrid();
+        }
+      }, ANIMATION.HIT_ANIMATION_DURATION);
+    }
+  }
+  
+  setTimeout(() => {
+    if (callback) callback();
+  }, ANIMATION.HIT_ANIMATION_DURATION);
+}
+
+// ===== LEVEL MANAGEMENT =====
+function switchLevel(levelIndex) {
+  initLevel(levelIndex);
+  roundNumber = 0;
+  hideResult();
+  hideError();
+  renderGrid();
+  updateStats();
+  updateLevelUI(levelIndex);
+  closeEditorModal();
+}
+
+function updateLevelUI(levelIndex) {
+  const level = LEVELS[levelIndex];
+  levelBadge.textContent = `Level ${levelIndex + 1}`;
+  levelName.textContent = level.name;
+  levelDesc.textContent = level.description;
+  
+  document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+  const btn = document.querySelector(`[data-level="${levelIndex}"]`);
+  if (btn) btn.classList.add("active");
+}
+
+// ===== ERROR HANDLING WITH IMMEDIATE FEEDBACK =====
+function showError(message) {
+  // Clear any pending execution
+  isExecuting = false;
+  
+  // Show error immediately
+  errorPanel.classList.remove("hidden");
+  errorsEl.textContent = message;
+  
+  // Scroll to error if in modal
+  if (editorModal.classList.contains("hidden") === false) {
+    errorPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
 
-// ===== GAME EXECUTION =====
-function executeGame() {
-  const code = codeEditor.value;
-  hideError();
-  hideGameStatus();
+function hideError() {
+  errorPanel.classList.add("hidden");
+}
 
+// ===== SAFE EXECUTION WRAPPER =====
+function safeExecute(code) {
   try {
-    const tokens = lexer(code);
-    const ast = parser(tokens);
-
-    for (const node of ast) {
-      semantic([node]);
-      execute([node]);
+    // Quick validation before full parsing
+    const trimmed = code.trim();
+    if (!trimmed) {
+      throw new Error("No commands to execute. Write some commands first!");
     }
-
-    renderGrid();
     
-    // Check game state
-    if (gameState.player.hp <= 0) {
-      showGameStatus(false, `Defeated! You ran out of health. (${gameState.enemies.length} enemies remain)`);
-    } else if (gameState.enemies.length === 0) {
-      if (gameState.currentLevel < LEVELS.length - 1) {
-        showGameStatus(true, `Level ${gameState.currentLevel + 1} Complete!`);
-      } else {
-        showGameStatus(true, "All Levels Complete! You are a Master!");
+    // Check for missing semicolons
+    const lines = trimmed.split('\n').filter(line => line.trim());
+    for (const line of lines) {
+      const clean = line.trim();
+      if (clean && !clean.endsWith(';')) {
+        throw new Error(`Missing semicolon at end of line: "${clean}"`);
       }
     }
+    
+    // Now run the full parser
+    const tokens = lexer(code);
+    const ast = parser(tokens);
+    
+    for (const node of ast) {
+      semantic([node]);
+    }
+    
+    return ast;
   } catch (e) {
-    showError(e.message);
+    // Re-throw with clean message
+    throw new Error(e.message || "Compilation error");
   }
 }
 
-// ===== GAME RESET =====
+// ===== EDITOR MODAL =====
+function openEditorModal() {
+  if (isExecuting) return;
+  editorModal.classList.remove("hidden");
+  codeEditor.focus();
+  updateLineNumbers();
+}
+
+function closeEditorModal() {
+  editorModal.classList.add("hidden");
+  hideError();
+}
+
+// ===== EXECUTION =====
+function executeGame() {
+  if (isExecuting) return;
+  
+  const code = codeEditor.value;
+  hideError();
+  hideResult();
+  
+  try {
+    // Use safe execution wrapper
+    const ast = safeExecute(code);
+    
+    // Start execution
+    isExecuting = true;
+    roundNumber++;
+    roundDisplay.textContent = `Round ${roundNumber}`;
+    
+    closeEditorModal();
+    
+    showRoundOverlay(roundNumber, () => {
+      let moveSteps = [];
+      let attackCommands = [];
+      let turnCommands = [];
+      
+      for (const node of ast) {
+        if (node.type === 'MOVE') {
+          moveSteps.push(node);
+        } else if (node.type === 'ATTACK') {
+          attackCommands.push(node);
+        } else if (node.type === 'TURN') {
+          turnCommands.push(node);
+        }
+      }
+      
+      for (const node of turnCommands) {
+        try {
+          execute([node]);
+        } catch (e) {
+          showError(`Turn execution error: ${e.message}`);
+          isExecuting = false;
+          return;
+        }
+      }
+      
+      executeMovesSequentially(moveSteps, 0, () => {
+        executeAttacksSequentially(attackCommands, 0, () => {
+          checkDamageAfterExecution(() => {
+            renderGrid();
+            
+            setTimeout(() => {
+              isExecuting = false;
+              
+              if (gameState.player.hp <= 0) {
+                showResult(false, `Defeated! ${gameState.enemies.length} enemies remain.`, "Try Again", () => {
+                  hideResult();
+                  resetGame();
+                });
+              } else if (gameState.enemies.length === 0) {
+                if (gameState.currentLevel < LEVELS.length - 1) {
+                  showResult(true, `Level ${gameState.currentLevel + 1} Complete!`, "Next Level", () => {
+                    hideResult();
+                    nextLevel();
+                  });
+                } else {
+                  showResult(true, "🏆 All Levels Complete! You are a Master!", "Play Again", () => {
+                    hideResult();
+                    switchLevel(0);
+                  });
+                }
+              }
+            }, ANIMATION.POST_EXECUTION_DELAY);
+          });
+        });
+      });
+    });
+    
+  } catch (e) {
+    showError(e.message);
+    isExecuting = false;
+  }
+}
+
+function executeMovesSequentially(moves, index, callback) {
+  if (index >= moves.length) {
+    if (callback) callback();
+    return;
+  }
+  
+  const move = moves[index];
+  const fromX = gameState.player.x;
+  const fromY = gameState.player.y;
+  
+  try {
+    execute([move]);
+  } catch (e) {
+    showError(`Move execution error: ${e.message}`);
+    isExecuting = false;
+    return;
+  }
+  
+  const toX = gameState.player.x;
+  const toY = gameState.player.y;
+  
+  animatePlayerMovement(fromX, fromY, toX, toY, () => {
+    checkDamageAfterExecution(() => {
+      setTimeout(() => {
+        executeMovesSequentially(moves, index + 1, callback);
+      }, ANIMATION.MOVE_STEP_DELAY);
+    });
+  });
+}
+
+function executeAttacksSequentially(attacks, index, callback) {
+  if (index >= attacks.length) {
+    if (callback) callback();
+    return;
+  }
+  
+  const attack = attacks[index];
+  
+  try {
+    execute([attack]);
+  } catch (e) {
+    showError(`Attack execution error: ${e.message}`);
+    isExecuting = false;
+    return;
+  }
+  
+  const enemy = gameState.enemies.find(e => e.id === attack.target);
+  if (enemy && enemy.hp <= 0) {
+    animateHit(false, enemy.id, () => {
+      renderGrid();
+      setTimeout(() => {
+        executeAttacksSequentially(attacks, index + 1, callback);
+      }, ANIMATION.MOVE_STEP_DELAY);
+    });
+  } else {
+    renderGrid();
+    setTimeout(() => {
+      executeAttacksSequentially(attacks, index + 1, callback);
+    }, ANIMATION.MOVE_STEP_DELAY);
+  }
+}
+
+function checkDamageAfterExecution(callback) {
+  const hitboxCells = getPlayerHitboxCells();
+  const playerX = gameState.player.x;
+  const playerY = gameState.player.y;
+  const isInHitbox = hitboxCells.some(([x, y]) => x === playerX && y === playerY);
+  
+  if (isInHitbox && gameState.enemies.length > 0) {
+    const damage = gameState.enemies.length * 10;
+    gameState.player.hp -= damage;
+    animateHit(true, null, () => {
+      renderGrid();
+      updateStats();
+      setTimeout(() => {
+        if (callback) callback();
+      }, ANIMATION.DAMAGE_CHECK_DELAY);
+    });
+  } else {
+    setTimeout(() => {
+      if (callback) callback();
+    }, ANIMATION.DAMAGE_CHECK_DELAY);
+  }
+}
+
+// ===== RESET =====
 function resetGame() {
+  if (isExecuting) return;
   const levelIndex = gameState.currentLevel;
   switchLevel(levelIndex);
 }
 
 function nextLevel() {
-  const nextLevelIndex = gameState.currentLevel + 1;
-  if (nextLevelIndex < LEVELS.length) {
-    switchLevel(nextLevelIndex);
+  const nextIndex = gameState.currentLevel + 1;
+  if (nextIndex < LEVELS.length) {
+    switchLevel(nextIndex);
   }
+}
+
+// ===== CLEAR EDITOR =====
+function clearEditor() {
+  codeEditor.value = "";
+  updateLineNumbers();
+  hideError();
+  codeEditor.focus();
 }
 
 // ===== EVENT LISTENERS =====
-document.getElementById("runBtn").addEventListener("click", executeGame);
-document.getElementById("resetBtn").addEventListener("click", resetGame);
+runBtn.addEventListener("click", executeGame);
+resetBtn.addEventListener("click", resetGame);
+attackBtn.addEventListener("click", openEditorModal);
+clearBtn.addEventListener("click", clearEditor);
+closeEditorBtn.addEventListener("click", closeEditorModal);
+closeEditorActionBtn.addEventListener("click", closeEditorModal);
 
-const nextLevelBtn = document.getElementById("nextLevelBtn");
-if (nextLevelBtn) {
-  nextLevelBtn.addEventListener("click", nextLevel);
-}
+editorModal.addEventListener("click", (e) => {
+  if (e.target === editorModal) closeEditorModal();
+});
 
-// ===== KEYBOARD SHORTCUTS =====
+// Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
-  // Ctrl+Enter or Cmd+Enter to run
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
     executeGame();
   }
+  if (e.key === "Escape") {
+    closeEditorModal();
+  }
 });
 
-// ===== INITIAL SETUP =====
-setupLevelButtons();
-switchLevel(0);
+// ===== LEVEL BUTTONS =====
+function setupLevelButtons() {
+  document.querySelectorAll(".level-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const levelIndex = parseInt(btn.dataset.level);
+      if (!isExecuting) switchLevel(levelIndex);
+    });
+  });
+}
 
-// ===== TAB SWITCHING =====
+// ===== GUIDE TABS =====
 function setupGuideTabs() {
   const tabButtons = document.querySelectorAll(".guide-tab-btn");
   const tabContents = document.querySelectorAll(".guide-tab-content");
@@ -239,16 +584,15 @@ function setupGuideTabs() {
   tabButtons.forEach(btn => {
     btn.addEventListener("click", () => {
       const tabId = btn.dataset.tab;
-
-      // Remove active class from all buttons and contents
       tabButtons.forEach(b => b.classList.remove("active"));
       tabContents.forEach(c => c.classList.remove("active"));
-
-      // Add active class to clicked button and corresponding content
       btn.classList.add("active");
       document.getElementById(tabId).classList.add("active");
     });
   });
 }
 
+// ===== INIT =====
+setupLevelButtons();
 setupGuideTabs();
+switchLevel(0);
