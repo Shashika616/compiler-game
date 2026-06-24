@@ -36,6 +36,7 @@ const resultBtn = document.getElementById("resultBtn");
 // ===== STATE =====
 let isExecuting = false;
 let roundNumber = 0;
+let tooltipTimeout = null;
 
 // ===== ANIMATION SPEED CONFIG =====
 const ANIMATION = {
@@ -57,13 +58,144 @@ const CHARACTERS = {
     level4: { avatar: '👑', name: 'Legend' },
   },
   enemies: {
-    goblin: { avatar: '🧙', name: 'Goblin' },
-    orc: { avatar: '👹', name: 'Orc' },
-    troll: { avatar: '👿', name: 'Troll' },
-    drake: { avatar: '🐉', name: 'Drake' },
-    demon: { avatar: '👹', name: 'Demon' },
+    goblin: { 
+      avatar: '🧙', 
+      name: 'Goblin',
+      damage: '10',
+      range: 'X pattern (diagonals) - 1 box',
+      description: 'Sneaky little creatures that strike from the shadows.'
+    },
+    orc: { 
+      avatar: '👹', 
+      name: 'Orc',
+      damage: '10',
+      range: 'All neighbors - 1 box',
+      description: 'Brutal warriors that crush anything in their path.'
+    },
+    troll: { 
+      avatar: '👿', 
+      name: 'Troll',
+      damage: '10',
+      range: 'X pattern (diagonals) - 2 boxes',
+      description: 'Massive beasts that smash from a distance.'
+    },
+    drake: { 
+      avatar: '🐉', 
+      name: 'Drake',
+      damage: '10',
+      range: 'Cardinal 1, Diagonals 2 boxes',
+      description: 'Fire-breathing dragons that control the battlefield.'
+    },
+    demon: { 
+      avatar: '👹', 
+      name: 'Demon',
+      damage: '10',
+      range: 'All neighbors - 2 boxes',
+      description: 'Dark entities that consume all in their reach.'
+    },
   }
 };
+
+// ===== TOOLTIP SYSTEM =====
+function createTooltip() {
+  const tooltip = document.createElement('div');
+  tooltip.className = 'tooltip hidden';
+  tooltip.innerHTML = `
+    <div class="tooltip-content">
+      <div class="tooltip-header">
+        <span class="tooltip-icon"></span>
+        <span class="tooltip-name"></span>
+      </div>
+      <div class="tooltip-body">
+        <div class="tooltip-row">
+          <span class="tooltip-label">⚔️ Damage:</span>
+          <span class="tooltip-damage"></span>
+        </div>
+        <div class="tooltip-row">
+          <span class="tooltip-label">📐 Range:</span>
+          <span class="tooltip-range"></span>
+        </div>
+        <div class="tooltip-row">
+          <span class="tooltip-label">📝 Command:</span>
+          <span class="tooltip-command"></span>
+        </div>
+        <div class="tooltip-description"></div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(tooltip);
+  return tooltip;
+}
+
+const tooltip = createTooltip();
+
+function showTooltip(event, enemyData) {
+  const icon = tooltip.querySelector('.tooltip-icon');
+  const name = tooltip.querySelector('.tooltip-name');
+  const damage = tooltip.querySelector('.tooltip-damage');
+  const range = tooltip.querySelector('.tooltip-range');
+  const command = tooltip.querySelector('.tooltip-command');
+  const description = tooltip.querySelector('.tooltip-description');
+  
+  icon.textContent = enemyData.avatar;
+  name.textContent = `${enemyData.name} (${enemyData.id})`;
+  damage.textContent = enemyData.damage;
+  range.textContent = enemyData.range;
+  command.textContent = `ATTACK ${enemyData.id};`;
+  description.textContent = enemyData.description;
+  
+  // Make command copyable
+  command.style.cursor = 'pointer';
+  command.title = 'Click to copy';
+  command.onclick = (e) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(`ATTACK ${enemyData.id};`).then(() => {
+      const originalText = command.textContent;
+      command.textContent = '✅ Copied!';
+      setTimeout(() => {
+        command.textContent = originalText;
+      }, 1500);
+    }).catch(() => {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = `ATTACK ${enemyData.id};`;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      const originalText = command.textContent;
+      command.textContent = '✅ Copied!';
+      setTimeout(() => {
+        command.textContent = originalText;
+      }, 1500);
+    });
+  };
+  
+  // Position tooltip
+  const rect = event.target.getBoundingClientRect();
+  const tooltipRect = tooltip.getBoundingClientRect();
+  
+  let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+  let top = rect.top - tooltipRect.height - 10;
+  
+  if (top < 10) {
+    top = rect.bottom + 10;
+  }
+  if (left < 10) {
+    left = 10;
+  }
+  if (left + tooltipRect.width > window.innerWidth - 10) {
+    left = window.innerWidth - tooltipRect.width - 10;
+  }
+  
+  tooltip.style.left = left + 'px';
+  tooltip.style.top = top + 'px';
+  tooltip.classList.remove('hidden');
+}
+
+function hideTooltip() {
+  tooltip.classList.add('hidden');
+}
 
 // ===== LINE NUMBERS =====
 function updateLineNumbers() {
@@ -125,7 +257,8 @@ function renderGrid() {
         cell.dataset.enemyId = enemy.id;
         
         const enemyChar = CHARACTERS.enemies[enemy.type] || CHARACTERS.enemies.goblin;
-        const displayName = enemy.id.toUpperCase();
+        // Show the actual ID in lowercase
+        const displayName = enemy.id;
         
         cell.innerHTML = `
           <div class="character">
@@ -133,6 +266,38 @@ function renderGrid() {
             <div class="character-name">${displayName}</div>
           </div>
         `;
+        
+        // Add tooltip events
+        cell.addEventListener('mouseenter', (e) => {
+          const enemyData = {
+            ...enemyChar,
+            id: enemy.id,
+            damage: enemyChar.damage || '10',
+            range: enemyChar.range || 'Varies',
+            description: enemyChar.description || 'A fearsome foe!'
+          };
+          showTooltip(e, enemyData);
+        });
+        
+        cell.addEventListener('mouseleave', hideTooltip);
+        
+        // Click to show/hide tooltip (for mobile)
+        cell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isVisible = !tooltip.classList.contains('hidden');
+          if (isVisible) {
+            hideTooltip();
+          } else {
+            const enemyData = {
+              ...enemyChar,
+              id: enemy.id,
+              damage: enemyChar.damage || '10',
+              range: enemyChar.range || 'Varies',
+              description: enemyChar.description || 'A fearsome foe!'
+            };
+            showTooltip(e, enemyData);
+          }
+        });
       }
 
       grid.appendChild(cell);
@@ -141,6 +306,13 @@ function renderGrid() {
   
   updateStats();
 }
+
+// Click anywhere else to hide tooltip
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.cell.enemy') && !e.target.closest('.tooltip')) {
+    hideTooltip();
+  }
+});
 
 function updateStats() {
   const maxHp = gameState.maxHealth;
@@ -272,6 +444,7 @@ function switchLevel(levelIndex) {
   roundNumber = 0;
   hideResult();
   hideError();
+  hideTooltip();
   renderGrid();
   updateStats();
   updateLevelUI(levelIndex);
@@ -289,16 +462,11 @@ function updateLevelUI(levelIndex) {
   if (btn) btn.classList.add("active");
 }
 
-// ===== ERROR HANDLING WITH IMMEDIATE FEEDBACK =====
+// ===== ERROR HANDLING =====
 function showError(message) {
-  // Clear any pending execution
   isExecuting = false;
-  
-  // Show error immediately
   errorPanel.classList.remove("hidden");
   errorsEl.textContent = message;
-  
-  // Scroll to error if in modal
   if (editorModal.classList.contains("hidden") === false) {
     errorPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -311,13 +479,11 @@ function hideError() {
 // ===== SAFE EXECUTION WRAPPER =====
 function safeExecute(code) {
   try {
-    // Quick validation before full parsing
     const trimmed = code.trim();
     if (!trimmed) {
       throw new Error("No commands to execute. Write some commands first!");
     }
     
-    // Check for missing semicolons
     const lines = trimmed.split('\n').filter(line => line.trim());
     for (const line of lines) {
       const clean = line.trim();
@@ -326,7 +492,6 @@ function safeExecute(code) {
       }
     }
     
-    // Now run the full parser
     const tokens = lexer(code);
     const ast = parser(tokens);
     
@@ -336,7 +501,6 @@ function safeExecute(code) {
     
     return ast;
   } catch (e) {
-    // Re-throw with clean message
     throw new Error(e.message || "Compilation error");
   }
 }
@@ -361,12 +525,11 @@ function executeGame() {
   const code = codeEditor.value;
   hideError();
   hideResult();
+  hideTooltip();
   
   try {
-    // Use safe execution wrapper
     const ast = safeExecute(code);
     
-    // Start execution
     isExecuting = true;
     roundNumber++;
     roundDisplay.textContent = `Round ${roundNumber}`;
@@ -555,7 +718,6 @@ editorModal.addEventListener("click", (e) => {
   if (e.target === editorModal) closeEditorModal();
 });
 
-// Keyboard shortcuts
 document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
@@ -563,6 +725,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") {
     closeEditorModal();
+    hideTooltip();
   }
 });
 

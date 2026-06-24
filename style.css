@@ -72,6 +72,177 @@
   --radius-sm: 8px;
 }
 
+/* ===== TOOLTIP ===== */
+.tooltip {
+  position: fixed;
+  background: var(--paper-light);
+  border: 2px solid var(--gold-dark);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  max-width: 300px;
+  min-width: 200px;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  opacity: 0;
+}
+
+.tooltip:not(.hidden) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tooltip.hidden {
+  display: none;
+}
+
+.tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 6px;
+}
+
+.tooltip-icon {
+  font-size: 1.5rem;
+}
+
+.tooltip-name {
+  color: var(--brown-dark);
+}
+
+.tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.tooltip-label {
+  font-weight: 600;
+  color: var(--text-tertiary);
+  min-width: 75px;
+}
+
+.tooltip-damage {
+  color: var(--red-medium);
+  font-weight: 700;
+}
+
+.tooltip-range {
+  color: var(--blue-medium);
+}
+
+.tooltip-command {
+  color: var(--green-dark);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  background: var(--bg-primary);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: all;
+}
+
+.tooltip-command:hover {
+  background: var(--bg-secondary);
+  border-color: var(--gold-medium);
+}
+
+.tooltip-command:active {
+  transform: scale(0.95);
+}
+
+.tooltip-description {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* ===== TOOLTIP RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .tooltip {
+    max-width: 240px;
+    min-width: 160px;
+    padding: 10px 14px;
+  }
+  
+  .tooltip-header {
+    font-size: 0.95rem;
+  }
+  
+  .tooltip-icon {
+    font-size: 1.2rem;
+  }
+  
+  .tooltip-body {
+    font-size: 0.75rem;
+  }
+  
+  .tooltip-label {
+    min-width: 65px;
+  }
+  
+  .tooltip-command {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tooltip {
+    max-width: 200px;
+    min-width: 140px;
+    padding: 8px 12px;
+  }
+  
+  .tooltip-header {
+    font-size: 0.85rem;
+  }
+  
+  .tooltip-icon {
+    font-size: 1rem;
+  }
+  
+  .tooltip-body {
+    font-size: 0.7rem;
+  }
+  
+  .tooltip-label {
+    min-width: 55px;
+  }
+  
+  .tooltip-command {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+  }
+}
+
 /* ===== GLOBAL ===== */
 * {
   margin: 0;
