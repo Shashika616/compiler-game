@@ -1,4 +1,4 @@
-/* ===== RPG THEME - Grassy Battlefield ===== */
+/* ===== RPG THEME - Grassy Battlefield (Performance Optimized) ===== */
 :root {
   /* Primary Earth Tones */
   --bg-primary: #f5efe6;
@@ -6,12 +6,11 @@
   --bg-tertiary: #d4c4a8;
   --bg-hover: #c4b094;
   
-  /* Grass & Nature Colors */
-  --grass-light: #7cb342;
-  --grass-medium: #558b2f;
-  --grass-dark: #3e8024;
+  /* Grass & Nature Colors - Simplified */
+  --grass-light: #a0db5b;
+  --grass-medium: #6faa3b;
+  --grass-dark: #3a7b20;
   --grass-pale: #aed581;
-  --grass-warm: #8bc34a;
   
   /* Earth Tones */
   --earth-light: #d7ccc8;
@@ -23,29 +22,29 @@
   --paper-dark: #e8dcc8;
   --parchment: #f0e6d3;
   
-  /* Greens - Nature/RPG */
+  /* Greens */
   --green-dark: #2d5a27;
   --green-medium: #4a7c3f;
   --green-light: #6b9e5e;
   --green-pale: #8ab87d;
   
-  /* Browns - Wood/Leather */
+  /* Browns */
   --brown-dark: #4a3520;
   --brown-medium: #7a5c3a;
   --brown-light: #a8845a;
   --brown-pale: #c4a882;
   
-  /* Gold/Amber - Treasure/Loot */
+  /* Gold */
   --gold-dark: #b8860b;
   --gold-medium: #d4a017;
   --gold-light: #f0c040;
   
-  /* Red - Danger/Combat */
+  /* Red */
   --red-dark: #8b1a1a;
   --red-medium: #c0392b;
   --red-light: #e74c3c;
   
-  /* Blue - Magic/Health */
+  /* Blue */
   --blue-dark: #1a3a5c;
   --blue-medium: #2c6b8f;
   --blue-light: #4a8fba;
@@ -68,7 +67,6 @@
   /* Fonts */
   --font-mono: 'Fira Code', 'Monaco', 'Menlo', monospace;
   --font-sans: 'Georgia', 'Times New Roman', serif;
-  --font-display: 'Georgia', 'Times New Roman', serif;
   
   --radius: 12px;
   --radius-sm: 8px;
@@ -90,9 +88,6 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
-  background-image: 
-    radial-gradient(ellipse at 20% 50%, rgba(139, 184, 125, 0.1) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 50%, rgba(212, 164, 136, 0.1) 0%, transparent 60%);
   min-height: 100vh;
 }
 
@@ -300,7 +295,7 @@ body {
   text-align: right;
 }
 
-/* ===== GRASSY BATTLEFIELD GRID ===== */
+/* ===== PERFORMANCE OPTIMIZED GRASSY GRID ===== */
 .grid-wrapper {
   display: flex;
   justify-content: center;
@@ -313,7 +308,7 @@ body {
   grid-template-rows: repeat(16, 1fr);
   gap: 2px;
   padding: 8px;
-  background: linear-gradient(135deg, var(--grass-dark), var(--grass-medium));
+  background: linear-gradient(135deg, #558b2f, #33691e);
   border-radius: var(--radius-sm);
   border: 4px solid var(--brown-medium);
   box-shadow: 
@@ -323,33 +318,41 @@ body {
   max-width: 550px;
   aspect-ratio: 1;
   position: relative;
+  overflow: hidden;
 }
 
-/* Grass pattern overlay */
+/* Simple grass texture using repeating gradient - much lighter */
 #grid::before {
-  content: "🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾🌿🌱🌾";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  font-size: 8px;
-  opacity: 0.08;
-  letter-spacing: 4px;
-  word-spacing: 8px;
-  line-height: 1.2;
-  overflow: hidden;
+  background-image: 
+    repeating-linear-gradient(
+      45deg,
+      rgba(139, 195, 74, 0.05) 0px,
+      rgba(139, 195, 74, 0.05) 4px,
+      rgba(104, 159, 56, 0.05) 4px,
+      rgba(104, 159, 56, 0.05) 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(139, 195, 74, 0.03) 0px,
+      rgba(139, 195, 74, 0.03) 6px,
+      rgba(104, 159, 56, 0.03) 6px,
+      rgba(104, 159, 56, 0.03) 12px
+    );
   pointer-events: none;
   z-index: 0;
-  color: var(--grass-light);
-  text-shadow: 0 0 4px rgba(163, 233, 88, 0.1);
 }
 
 .cell {
   aspect-ratio: 1;
-  border: 1px solid rgba(85, 139, 47, 0.3);
+  border: 1px solid rgba(85, 139, 47, 0.2);
   border-radius: 2px;
-  background: rgba(139, 195, 74, 0.15);
+  background: rgba(139, 195, 74, 0.08);
   transition: all 0.15s ease;
   position: relative;
   display: flex;
@@ -360,58 +363,36 @@ body {
   padding: 1px;
   min-height: 0;
   z-index: 1;
-  backdrop-filter: blur(0px);
+  will-change: transform;
 }
 
-/* Grass pattern on each cell */
-.cell::before {
-  content: "🌿";
-  position: absolute;
-  font-size: 16px;
-  opacity: 0.08;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-/* Alternate grass patterns */
-.cell:nth-child(2n)::before {
-  content: "🌱";
-  opacity: 0.06;
-  font-size: 15px;
-}
-
-.cell:nth-child(3n)::before {
-  content: "🌾";
-  opacity: 0.07;
-  font-size: 17px;
-}
-
-.cell:nth-child(5n)::before {
-  content: "🍀";
-  opacity: 0.05;
-  font-size: 15px;
-}
-
-/* Darker grass for alternating cells */
+/* Simple alternating pattern - no emojis */
 .cell:nth-child(4n+2) {
-  background: rgba(139, 195, 74, 0.08);
+  background: rgba(139, 195, 74, 0.04);
 }
 
 .cell:nth-child(4n+4) {
-  background: rgba(139, 195, 74, 0.12);
+  background: rgba(139, 195, 74, 0.06);
+}
+
+/* Only show grass on hover for performance */
+.cell:hover {
+  background: rgba(139, 195, 74, 0.15);
 }
 
 .cell.in-hitbox {
-  background: rgba(192, 57, 43, 0.15) !important;
-  border-color: rgba(192, 57, 43, 0.3) !important;
+  background: rgba(192, 57, 43, 0.12) !important;
+  border-color: rgba(192, 57, 43, 0.25) !important;
 }
 
-.cell.in-hitbox::before {
-  content: "🔥";
-  opacity: 0.15;
-  font-size: 16px;
+.cell.in-hitbox::after {
+  content: '🔥';
+  position: absolute;
+  font-size: 4px;
+  opacity: 0.1;
+  bottom: 1px;
+  right: 1px;
+  pointer-events: none;
 }
 
 /* Character Styles */
@@ -450,13 +431,7 @@ body {
   background: linear-gradient(135deg, var(--blue-medium), var(--blue-dark)) !important;
   border-color: var(--blue-dark) !important;
   box-shadow: 0 0 20px rgba(44, 107, 143, 0.5), inset 0 0 20px rgba(44, 107, 143, 0.1);
-  z-index: 2;
-}
-
-.cell.player::before {
-  content: "✨";
-  opacity: 0.2;
-  font-size: 8px;
+  z-index: 3;
 }
 
 .cell.player .character-avatar {
@@ -472,14 +447,8 @@ body {
 /* Enemy Characters */
 .cell.enemy {
   box-shadow: 0 0 20px rgba(192, 57, 43, 0.4), inset 0 0 20px rgba(192, 57, 43, 0.1);
-  z-index: 2;
+  z-index: 3;
   border-color: var(--red-dark) !important;
-}
-
-.cell.enemy::before {
-  content: "💀";
-  opacity: 0.15;
-  font-size: 7px;
 }
 
 .cell.enemy .character-avatar {
@@ -492,7 +461,7 @@ body {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* Enemy Type Variations with Grass undertones */
+/* Enemy Type Variations */
 .cell.enemy[data-enemy-type="goblin"] {
   background: linear-gradient(135deg, #6d7a3a, #4a5a2a) !important;
   border-color: #3a4a1a !important;
@@ -518,7 +487,7 @@ body {
   border-color: #1a000a !important;
 }
 
-/* Animations */
+/* Animations - Keep them light */
 .cell.shake {
   animation: shake 0.3s ease;
 }
@@ -587,8 +556,8 @@ body {
 }
 
 .legend-box.hitbox {
-  background: rgba(192, 57, 43, 0.15);
-  border-color: rgba(192, 57, 43, 0.3);
+  background: rgba(192, 57, 43, 0.12);
+  border-color: rgba(192, 57, 43, 0.25);
 }
 
 /* Quick Actions */
@@ -885,7 +854,7 @@ kbd {
   color: var(--text-tertiary);
 }
 
-/* Error Panel in Modal */
+/* Error Panel */
 .error-panel {
   background: rgba(192, 57, 43, 0.08);
   border: 2px solid var(--red-medium);
@@ -941,8 +910,8 @@ kbd {
   box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
 }
 
-/* ===== ROUND OVERLAY ===== */
-.round-overlay {
+/* ===== OVERLAYS ===== */
+.round-overlay, .result-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -957,7 +926,7 @@ kbd {
   padding: 20px;
 }
 
-.round-overlay.hidden {
+.round-overlay.hidden, .result-overlay.hidden {
   display: none;
 }
 
@@ -968,8 +937,7 @@ kbd {
   border-radius: var(--radius);
   border: 3px solid var(--gold-medium);
   box-shadow: var(--shadow-lg);
-  background-image: 
-    radial-gradient(ellipse at center, rgba(212, 160, 23, 0.05) 0%, transparent 70%);
+  background-image: radial-gradient(ellipse at center, rgba(212, 160, 23, 0.05) 0%, transparent 70%);
 }
 
 .round-content h2 {
@@ -982,26 +950,6 @@ kbd {
 .round-subtitle {
   font-size: 1.1rem;
   color: var(--text-secondary);
-}
-
-/* ===== RESULT OVERLAY ===== */
-.result-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(44, 22, 16, 0.85);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: 20px;
-}
-
-.result-overlay.hidden {
-  display: none;
 }
 
 .result-content {
@@ -1033,378 +981,108 @@ kbd {
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-  #app {
-    padding: 10px 12px 30px;
-  }
-
-  .game-header {
-    padding: 10px 14px;
-  }
-
-  .logo {
-    font-size: 0.95rem;
-  }
-
-  .logo svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .level-badge {
-    font-size: 0.7rem;
-    padding: 3px 10px;
-  }
-
-  .round-display {
-    font-size: 0.75rem;
-    padding: 3px 12px;
-  }
-
-  .game-area {
-    padding: 12px;
-  }
-
+  #app { padding: 10px 12px 30px; }
+  .game-header { padding: 10px 14px; }
+  .logo { font-size: 0.95rem; }
+  .logo svg { width: 20px; height: 20px; }
+  .level-badge { font-size: 0.7rem; padding: 3px 10px; }
+  .round-display { font-size: 0.75rem; padding: 3px 12px; }
+  .game-area { padding: 12px; }
+  
   .stats-bar {
     grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
     padding: 8px 10px;
   }
-
-  .stat-value {
-    font-size: 1rem;
-  }
-
-  .hp-number {
-    font-size: 0.9rem;
-    min-width: 30px;
-  }
-
-  #grid {
-    max-width: 100%;
-    padding: 6px;
-  }
-
-  #grid::before {
-    font-size: 6px;
-    letter-spacing: 2px;
-    word-spacing: 4px;
-  }
-
-  .cell::before {
-    font-size: 4px !important;
-  }
-
-  .character-avatar {
-    font-size: 1rem !important;
-  }
-
-  .cell.player .character-avatar {
-    font-size: 1.1rem !important;
-  }
-
-  .character-name {
-    font-size: 0.3rem !important;
-  }
-
-  .quick-actions {
-    grid-template-columns: 1fr 2fr;
-    gap: 8px;
-  }
-
-  .btn {
-    padding: 10px;
-    font-size: 0.85rem;
-  }
-
-  .level-btn {
-    padding: 5px 12px;
-    font-size: 0.75rem;
-  }
-
-  .guide-tab-btn {
-    font-size: 0.75rem;
-    padding: 8px 10px;
-  }
-
-  .guide-tab-content {
-    padding: 12px 16px;
-    max-height: 250px;
-  }
-
-  .modal-content {
-    max-width: 100%;
-    margin: 10px;
-    max-height: 95vh;
-  }
-
-  .editor-modal {
-    max-width: 100%;
-  }
-
-  .modal-body {
-    padding: 16px;
-  }
-
-  .editor-wrapper {
-    min-height: 140px;
-  }
-
-  .code-editor {
-    min-height: 120px;
-    font-size: 0.8rem;
-    padding: 8px 10px;
-  }
-
-  .line-numbers {
-    font-size: 0.7rem;
-    padding: 8px 6px;
-    min-width: 26px;
-  }
-
-  .editor-actions {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .editor-actions .btn {
-    font-size: 0.8rem;
-    padding: 8px;
-  }
-
-  .round-content {
-    padding: 30px 40px;
-  }
-
-  .round-content h2 {
-    font-size: 2.2rem;
-  }
-
-  .result-content {
-    padding: 30px 25px;
-  }
-
-  .result-content h2 {
-    font-size: 1.8rem;
-  }
-
-  .legend-item {
-    font-size: 0.7rem;
-  }
-
-  .legend-box {
-    width: 16px;
-    height: 16px;
-  }
-
-  .level-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .level-name {
-    font-size: 0.9rem;
-  }
-
-  .level-desc {
-    font-size: 0.8rem;
-  }
+  
+  .stat-value { font-size: 1rem; }
+  .hp-number { font-size: 0.9rem; min-width: 30px; }
+  
+  #grid { max-width: 100%; padding: 6px; }
+  
+  .character-avatar { font-size: 1rem !important; }
+  .cell.player .character-avatar { font-size: 1.1rem !important; }
+  .character-name { font-size: 0.3rem !important; }
+  
+  .quick-actions { grid-template-columns: 1fr 2fr; gap: 8px; }
+  .btn { padding: 10px; font-size: 0.85rem; }
+  .level-btn { padding: 5px 12px; font-size: 0.75rem; }
+  .guide-tab-btn { font-size: 0.75rem; padding: 8px 10px; }
+  .guide-tab-content { padding: 12px 16px; max-height: 250px; }
+  
+  .modal-content { max-width: 100%; margin: 10px; max-height: 95vh; }
+  .modal-body { padding: 16px; }
+  .editor-wrapper { min-height: 140px; }
+  .code-editor { min-height: 120px; font-size: 0.8rem; padding: 8px 10px; }
+  .line-numbers { font-size: 0.7rem; padding: 8px 6px; min-width: 26px; }
+  .editor-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .editor-actions .btn { font-size: 0.8rem; padding: 8px; }
+  
+  .round-content { padding: 30px 40px; }
+  .round-content h2 { font-size: 2.2rem; }
+  .result-content { padding: 30px 25px; }
+  .result-content h2 { font-size: 1.8rem; }
+  
+  .legend-item { font-size: 0.7rem; }
+  .legend-box { width: 16px; height: 16px; }
+  .level-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .level-name { font-size: 0.9rem; }
+  .level-desc { font-size: 0.8rem; }
 }
 
 @media (max-width: 480px) {
-  #app {
-    padding: 6px 8px 20px;
-  }
-
-  .game-header {
-    padding: 8px 10px;
-  }
-
-  .logo {
-    font-size: 0.85rem;
-    gap: 6px;
-  }
-
-  .logo svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .level-badge {
-    font-size: 0.65rem;
-    padding: 2px 8px;
-  }
-
-  .round-display {
-    font-size: 0.7rem;
-    padding: 2px 10px;
-  }
-
-  .game-area {
-    padding: 8px;
-  }
-
+  #app { padding: 6px 8px 20px; }
+  .game-header { padding: 8px 10px; }
+  .logo { font-size: 0.85rem; gap: 6px; }
+  .logo svg { width: 18px; height: 18px; }
+  .level-badge { font-size: 0.65rem; padding: 2px 8px; }
+  .round-display { font-size: 0.7rem; padding: 2px 10px; }
+  .game-area { padding: 8px; }
+  
   .stats-bar {
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     padding: 6px 8px;
   }
-
-  .stat-value {
-    font-size: 0.85rem;
-  }
-
-  .hp-number {
-    font-size: 0.8rem;
-    min-width: 25px;
-  }
-
-  .hp-bar {
-    height: 6px;
-  }
-
-  #grid::before {
-    font-size: 4px;
-    letter-spacing: 1px;
-    word-spacing: 2px;
-  }
-
-  .cell::before {
-    font-size: 3px !important;
-  }
-
-  .character-avatar {
-    font-size: 0.8rem !important;
-  }
-
-  .cell.player .character-avatar {
-    font-size: 0.9rem !important;
-  }
-
-  .character-name {
-    font-size: 0.25rem !important;
-  }
-
-  .quick-actions {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .btn {
-    padding: 8px;
-    font-size: 0.75rem;
-    gap: 4px;
-  }
-
-  .level-btn {
-    padding: 4px 10px;
-    font-size: 0.7rem;
-  }
-
-  .guide-tab-btn {
-    font-size: 0.65rem;
-    padding: 6px 8px;
-  }
-
-  .guide-tab-content {
-    padding: 10px 12px;
-    max-height: 200px;
-  }
-
-  .guide-list {
-    font-size: 0.75rem;
-  }
-
-  .keyword-item code, .syntax-item code {
-    font-size: 0.7rem;
-    padding: 2px 6px;
-  }
-
-  .keyword-item p, .syntax-item p {
-    font-size: 0.7rem;
-  }
-
-  .modal-body {
-    padding: 12px;
-  }
-
-  .editor-wrapper {
-    min-height: 100px;
-  }
-
-  .code-editor {
-    min-height: 80px;
-    font-size: 0.75rem;
-    padding: 6px 8px;
-  }
-
-  .line-numbers {
-    font-size: 0.65rem;
-    padding: 6px 4px;
-    min-width: 22px;
-  }
-
-  .editor-actions {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .editor-actions .btn {
-    font-size: 0.75rem;
-    padding: 6px;
-  }
-
-  .round-content {
-    padding: 25px 30px;
-  }
-
-  .round-content h2 {
-    font-size: 1.8rem;
-  }
-
-  .round-subtitle {
-    font-size: 0.9rem;
-  }
-
-  .result-content {
-    padding: 25px 20px;
-  }
-
-  .result-content h2 {
-    font-size: 1.5rem;
-  }
-
-  .result-content p {
-    font-size: 0.9rem;
-  }
-
-  .result-actions .btn {
-    padding: 10px 30px;
-    font-size: 0.9rem;
-  }
-
-  .legend {
-    gap: 10px;
-    padding: 6px 10px;
-  }
-
-  .legend-item {
-    font-size: 0.65rem;
-    gap: 4px;
-  }
-
-  .legend-box {
-    width: 14px;
-    height: 14px;
-  }
-
-  .level-tips p {
-    font-size: 0.75rem;
-  }
+  
+  .stat-value { font-size: 0.85rem; }
+  .hp-number { font-size: 0.8rem; min-width: 25px; }
+  .hp-bar { height: 6px; }
+  
+  .character-avatar { font-size: 0.8rem !important; }
+  .cell.player .character-avatar { font-size: 0.9rem !important; }
+  .character-name { font-size: 0.25rem !important; }
+  
+  .quick-actions { grid-template-columns: 1fr 1fr; }
+  .btn { padding: 8px; font-size: 0.75rem; gap: 4px; }
+  .level-btn { padding: 4px 10px; font-size: 0.7rem; }
+  .guide-tab-btn { font-size: 0.65rem; padding: 6px 8px; }
+  .guide-tab-content { padding: 10px 12px; max-height: 200px; }
+  .guide-list { font-size: 0.75rem; }
+  .keyword-item code, .syntax-item code { font-size: 0.7rem; padding: 2px 6px; }
+  .keyword-item p, .syntax-item p { font-size: 0.7rem; }
+  
+  .modal-body { padding: 12px; }
+  .editor-wrapper { min-height: 100px; }
+  .code-editor { min-height: 80px; font-size: 0.75rem; padding: 6px 8px; }
+  .line-numbers { font-size: 0.65rem; padding: 6px 4px; min-width: 22px; }
+  .editor-actions { grid-template-columns: 1fr 1fr; }
+  .editor-actions .btn { font-size: 0.75rem; padding: 6px; }
+  
+  .round-content { padding: 25px 30px; }
+  .round-content h2 { font-size: 1.8rem; }
+  .round-subtitle { font-size: 0.9rem; }
+  .result-content { padding: 25px 20px; }
+  .result-content h2 { font-size: 1.5rem; }
+  .result-content p { font-size: 0.9rem; }
+  .result-actions .btn { padding: 10px 30px; font-size: 0.9rem; }
+  
+  .legend { gap: 10px; padding: 6px 10px; }
+  .legend-item { font-size: 0.65rem; gap: 4px; }
+  .legend-box { width: 14px; height: 14px; }
+  .level-tips p { font-size: 0.75rem; }
 }
 
-/* ===== ACCESSIBILITY ===== */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
+  * { transition: none !important; animation: none !important; }
 }
